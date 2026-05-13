@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百人一首クイズ</title>
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+     crossorigin="anonymous"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Yu Gothic", sans-serif;
+  background: #f7f0df;
+  color: #333;
+}
+
+header {
+  background: #7b2d26;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 180px 1fr 180px;
+  gap: 20px;
+  max-width: 1300px;
+  margin: 20px auto;
+  padding: 0 12px;
+}
+
+.ad {
+  background: white;
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 300px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+}
+
+main {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.question {
+  font-size: 24px;
+  line-height: 1.8;
+  margin-bottom: 24px;
+  background: #fff8e8;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.choices {
+  display: grid;
+  gap: 12px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 16px;
+  cursor: pointer;
+  background: #ead2a8;
+}
+
+button:hover {
+  background: #d8b77d;
+}
+
+.correct {
+  background: #7bd389 !important;
+}
+
+.wrong {
+  background: #ff8a80 !important;
+}
+
+.result {
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: bold;
+  min-height: 30px;
+}
+
+.next-btn,
+.restart-btn {
+  margin-top: 18px;
+  width: 100%;
+  background: #7b2d26;
+  color: white;
+  display: none;
+}
+
+.final {
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.8;
+}
+
+@media(max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ad {
+    min-height: auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>百人一首クイズ</h1>
+  <p>上の句から下の句を選ぼう</p>
+</header>
+
+<div class="layout">
+
+  <!-- 左広告枠 -->
+  <aside class="ad">
+    <!-- チェス -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8398161859137802"
+         data-ad-slot="5599163841"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </aside>
+
+  <main>
+    <div class="status">
+      <div id="count">第1問</div>
+      <div id="score">正解数：0</div>
+    </div>
+
+    <div class="question" id="question"></div>
+    <div class="choices" id="choices"></div>
+    <div class="result" id="result"></div>
+
+    <button class="next-btn" id="nextBtn">次の問題へ</button>
+    <button class="restart-btn" id="restartBtn">もう一度遊ぶ</button>
+  </main>
+
+  <!-- 右広告枠 -->
+  <aside class="ad">
+    <!-- チェス -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8398161859137802"
+         data-ad-slot="5599163841"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </aside>
+
+</div>
+
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+<script>
+const quizData = [
+  {
+    question: "秋の田の かりほの庵の 苫をあらみ",
+    answer: "わが衣手は 露にぬれつつ",
+    choices: [
+      "わが衣手は 露にぬれつつ",
+      "衣ほすてふ 天の香具山",
+      "人には告げよ あまの釣舟",
+      "夢の通ひ路 人目よくらむ"
+    ]
+  },
+  {
+    question: "春過ぎて 夏来にけらし 白妙の",
+    answer: "衣ほすてふ 天の香具山",
+    choices: [
+      "衣ほすてふ 天の香具山",
+      "富士の高嶺に 雪は降りつつ",
+      "ながながし夜を ひとりかも寝む",
+      "乱れそめにし われならなくに"
+    ]
+  },
+  {
+    question: "あしびきの 山鳥の尾の しだり尾の",
+    answer: "ながながし夜を ひとりかも寝む",
+    choices: [
+      "ながながし夜を ひとりかも寝む",
+      "人こそ知らね かわく間もなし",
+      "雲居にまがふ 沖つ白波",
+      "わが身ひとつの 秋にはあらねど"
+    ]
+  },
+  {
+    question: "田子の浦に うち出でてみれば 白妙の",
+    answer: "富士の高嶺に 雪は降りつつ",
+    choices: [
+      "富士の高嶺に 雪は降りつつ",
+      "衣ほすてふ 天の香具山",
+      "花ぞ昔の 香ににほひける",
+      "恋ぞつもりて 淵となりぬる"
+    ]
+  },
+  {
+    question: "奥山に 紅葉踏み分け 鳴く鹿の",
+    answer: "声聞く時ぞ 秋は悲しき",
+    choices: [
+      "声聞く時ぞ 秋は悲しき",
+      "わが衣手は 露にぬれつつ",
+      "いづこも同じ 秋の夕暮れ",
+      "昔はものを 思はざりけり"
+    ]
+  },
+  {
+    question: "かささぎの 渡せる橋に 置く霜の",
+    answer: "白きを見れば 夜ぞ更けにける",
+    choices: [
+      "白きを見れば 夜ぞ更けにける",
+      "わが衣手に 雪は降りつつ",
+      "有明の月を 待ち出でつるかな",
+      "人はいさ 心も知らず"
+    ]
+  },
+  {
+    question: "天の原 ふりさけ見れば 春日なる",
+    answer: "三笠の山に 出でし月かも",
+    choices: [
+      "三笠の山に 出でし月かも",
+      "雲のいづこに 月宿るらむ",
+      "恋しかるべき 夜半の月かな",
+      "まだふみも見ず 天の橋立"
+    ]
+  },
+  {
+    question: "わが庵は 都のたつみ しかぞ住む",
+    answer: "世をうぢ山と 人はいふなり",
+    choices: [
+      "世をうぢ山と 人はいふなり",
+      "人目も草も かれぬと思へば",
+      "名こそ流れて なほ聞こえけれ",
+      "今日を限りの 命ともがな"
+    ]
+  },
+  {
+    question: "花の色は うつりにけりな いたづらに",
+    answer: "わが身世にふる ながめせしまに",
+    choices: [
+      "わが身世にふる ながめせしまに",
+      "わが衣手は 露にぬれつつ",
+      "夢の通ひ路 人目よくらむ",
+      "昔はものを 思はざりけり"
+    ]
+  },
+  {
+    question: "これやこの 行くも帰るも 別れては",
+    answer: "知るも知らぬも 逢坂の関",
+    choices: [
+      "知るも知らぬも 逢坂の関",
+      "人こそ知らね かわく間もなし",
+      "乱れそめにし われならなくに",
+      "名こそ流れて なほ聞こえけれ"
+    ]
+  },
+  {
+    question: "わたの原 八十島かけて 漕ぎ出でぬと",
+    answer: "人には告げよ あまの釣舟",
+    choices: [
+      "人には告げよ あまの釣舟",
+      "雲居にまがふ 沖つ白波",
+      "まだふみも見ず 天の橋立",
+      "濡れにぞ濡れし 色は変はらず"
+    ]
+  },
+  {
+    question: "筑波嶺の 峰より落つる みなの川",
+    answer: "恋ぞつもりて 淵となりぬる",
+    choices: [
+      "恋ぞつもりて 淵となりぬる",
+      "乱れそめにし われならなくに",
+      "人目も草も かれぬと思へば",
+      "昔はものを 思はざりけり"
+    ]
+  },
+  {
+    question: "陸奥の しのぶもぢずり 誰ゆゑに",
+    answer: "乱れそめにし われならなくに",
+    choices: [
+      "乱れそめにし われならなくに",
+      "恋ぞつもりて 淵となりぬる",
+      "人には告げよ あまの釣舟",
+      "夢の通ひ路 人目よくらむ"
+    ]
+  },
+  {
+    question: "ちはやぶる 神代も聞かず 竜田川",
+    answer: "からくれなゐに 水くくるとは",
+    choices: [
+      "からくれなゐに 水くくるとは",
+      "白きを見れば 夜ぞ更けにける",
+      "富士の高嶺に 雪は降りつつ",
+      "声聞く時ぞ 秋は悲しき"
+    ]
+  },
+  {
+    question: "住の江の 岸に寄る波 よるさへや",
+    answer: "夢の通ひ路 人目よくらむ",
+    choices: [
+      "夢の通ひ路 人目よくらむ",
+      "人こそ知らね かわく間もなし",
+      "恋しかるべき 夜半の月かな",
+      "昔はものを 思はざりけり"
+    ]
+  },
+  {
+    question: "難波潟 短き蘆の ふしの間も",
+    answer: "逢はでこの世を 過ぐしてよとや",
+    choices: [
+      "逢はでこの世を 過ぐしてよとや",
+      "今日を限りの 命ともがな",
+      "身を尽くしても 逢はむとぞ思ふ",
+      "人目も草も かれぬと思へば"
+    ]
+  },
+  {
+    question: "わびぬれば 今はた同じ 難波なる",
+    answer: "身を尽くしても 逢はむとぞ思ふ",
+    choices: [
+      "身を尽くしても 逢はむとぞ思ふ",
+      "逢はでこの世を 過ぐしてよとや",
+      "人には告げよ あまの釣舟",
+      "雲居にまがふ 沖つ白波"
+    ]
+  },
+  {
+    question: "今来むと 言ひしばかりに 長月の",
+    answer: "有明の月を 待ち出でつるかな",
+    choices: [
+      "有明の月を 待ち出でつるかな",
+      "ながながし夜を ひとりかも寝む",
+      "夢の通ひ路 人目よくらむ",
+      "わが衣手は 露にぬれつつ"
+    ]
+  },
+  {
+    question: "久方の 光のどけき 春の日に",
+    answer: "しづ心なく 花の散るらむ",
+    choices: [
+      "しづ心なく 花の散るらむ",
+      "花ぞ昔の 香ににほひける",
+      "わが身世にふる ながめせしまに",
+      "人はいさ 心も知らず"
+    ]
+  },
+  {
+    question: "人はいさ 心も知らず ふるさとは",
+    answer: "花ぞ昔の 香ににほひける",
+    choices: [
+      "花ぞ昔の 香ににほひける",
+      "しづ心なく 花の散るらむ",
+      "わが身世にふる ながめせしまに",
+      "夢の通ひ路 人目よくらむ"
+    ]
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const totalQuestions = 10;
+let quizzes = shuffle([...quizData]).slice(0, totalQuestions);
+
+const questionEl = document.getElementById("question");
+const choicesEl = document.getElementById("choices");
+const resultEl = document.getElementById("result");
+const nextBtn = document.getElementById("nextBtn");
+const restartBtn = document.getElementById("restartBtn");
+const countEl = document.getElementById("count");
+const scoreEl = document.getElementById("score");
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuiz() {
+  answered = false;
+  resultEl.textContent = "";
+  nextBtn.style.display = "none";
+  choicesEl.innerHTML = "";
+
+  const quiz = quizzes[current];
+
+  countEl.textContent = `第${current + 1}問 / ${quizzes.length}問`;
+  scoreEl.textContent = `正解数：${score}`;
+
+  questionEl.innerHTML = `
+    <strong>上の句：</strong><br>
+    ${quiz.question}<br><br>
+    <small>正しい下の句を選んでください</small>
+  `;
+
+  shuffle([...quiz.choices]).forEach(choice => {
+    const btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn, choice);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, selected) {
+  if (answered) return;
+  answered = true;
+
+  const correct = quizzes[current].answer;
+  const buttons = choicesEl.querySelectorAll("button");
+
+  buttons.forEach(btn => {
+    if (btn.textContent === correct) {
+      btn.classList.add("correct");
+    }
+  });
+
+  if (selected === correct) {
+    score++;
+    button.classList.add("correct");
+    resultEl.textContent = "正解！";
+  } else {
+    button.classList.add("wrong");
+    resultEl.textContent = `不正解。正解は「${correct}」です。`;
+  }
+
+  scoreEl.textContent = `正解数：${score}`;
+  nextBtn.style.display = "block";
+}
+
+nextBtn.onclick = () => {
+  current++;
+
+  if (current < quizzes.length) {
+    loadQuiz();
+  } else {
+    showFinal();
+  }
+};
+
+restartBtn.onclick = () => {
+  location.reload();
+};
+
+function showFinal() {
+  questionEl.innerHTML = `
+    <div class="final">
+      クイズ終了！<br>
+      ${quizzes.length}問中 ${score}問正解！<br><br>
+      ${
+        score === quizzes.length
+          ? "百人一首マスター！"
+          : score >= 7
+          ? "かなり良い成績です！"
+          : "復習してもう一度挑戦しよう！"
+      }
+    </div>
+  `;
+
+  choicesEl.innerHTML = "";
+  resultEl.textContent = "";
+  nextBtn.style.display = "none";
+  restartBtn.style.display = "block";
+  countEl.textContent = "終了";
+}
+
+loadQuiz();
+</script>
+
+</body>
+</html>
